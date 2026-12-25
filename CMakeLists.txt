@@ -1,25 +1,25 @@
-# test_GitWrapper: tests of git_wrapper (C++ unit tests + the Python builder tests).
-# The program lives in a SIBLING repository (src_GitWrapper); the documentation in doc_GitWrapper.
+# test-git-wrapper: tests of git_wrapper (C++ unit tests + the Python builder tests).
+# The program lives in a SIBLING repository (src-git-wrapper); the documentation in doc-git-wrapper.
 # Nothing is nested; override the paths with the cache variables below.
 #
-#   cmake -S test_GitWrapper -B build -G Ninja && cmake --build build && ctest --test-dir build
+#   cmake -S test-git-wrapper -B build -G Ninja && cmake --build build && ctest --test-dir build
 cmake_minimum_required(VERSION 3.22.1)
 project(git_wrapper_tests_root CXX C)
 
-set(GW_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_GitWrapper" CACHE PATH
-    "Path of the git_wrapper program repository (src_GitWrapper)")
-set(GW_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_GitWrapper" CACHE PATH
-    "Path of the git_wrapper documentation repository (doc_GitWrapper)")
+set(GW_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-git-wrapper" CACHE PATH
+    "Path of the git_wrapper program repository (src-git-wrapper)")
+set(GW_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc-git-wrapper" CACHE PATH
+    "Path of the git_wrapper documentation repository (doc-git-wrapper)")
 get_filename_component(GW_SRC_DIR "${GW_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(GW_DOC_DIR "${GW_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${GW_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${GW_SRC_DIR}/src/main.cc")
   message(FATAL_ERROR
-    "test_GitWrapper: the program (src_GitWrapper) was not found at '${GW_SRC_DIR}'.\n"
-    "Clone/place src_GitWrapper next to test_GitWrapper, or pass -DGW_SRC_DIR=/path/to/src_GitWrapper.")
+    "test-git-wrapper: the program (src-git-wrapper) was not found at '${GW_SRC_DIR}'.\n"
+    "Clone/place src-git-wrapper next to test-git-wrapper, or pass -DGW_SRC_DIR=/path/to/src-git-wrapper.")
 endif()
 if(NOT EXISTS "${GW_DOC_DIR}/docs")
-  message(STATUS "test_GitWrapper: doc_GitWrapper not found at '${GW_DOC_DIR}' (no test needs it; "
-                 "pass -DGW_DOC_DIR=/path/to/doc_GitWrapper if you want it recorded).")
+  message(STATUS "test-git-wrapper: doc-git-wrapper not found at '${GW_DOC_DIR}' (no test needs it; "
+                 "pass -DGW_DOC_DIR=/path/to/doc-git-wrapper if you want it recorded).")
 endif()
 
 # The program itself (target git_wrapper), built as a subproject.
@@ -47,7 +47,7 @@ if(MSVC)
 endif()
 add_test(NAME git_wrapper_tests COMMAND git_wrapper_tests)
 
-# The tests of the Python build tooling (src_GitWrapper/scripts): 112 pytest tests, no toolchain needed.
+# The tests of the Python build tooling (src-git-wrapper/scripts): 112 pytest tests, no toolchain needed.
 # In the original repository they were run by hand (`cd scripts && uv run pytest`), not by ctest; here they
 # are registered as ONE extra ctest test. It is skipped (exit 77) when pytest is not importable by
 # Python3_EXECUTABLE (pass -DPython3_EXECUTABLE=<python with pytest>, e.g. a `uv sync` venv).
