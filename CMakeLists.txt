@@ -1,0 +1,62 @@
+# test_GitWrapper: tests of git_wrapper (C++ unit tests + the Python builder tests).
+# The program lives in a SIBLING repository (src_GitWrapper); the documentation in doc_GitWrapper.
+# Nothing is nested; override the paths with the cache variables below.
+#
+#   cmake -S test_GitWrapper -B build -G Ninja && cmake --build build && ctest --test-dir build
+cmake_minimum_required(VERSION 3.22.1)
+project(git_wrapper_tests_root CXX C)
+
+set(GW_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_GitWrapper" CACHE PATH
+    "Path of the git_wrapper program repository (src_GitWrapper)")
+set(GW_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_GitWrapper" CACHE PATH
+    "Path of the git_wrapper documentation repository (doc_GitWrapper)")
+get_filename_component(GW_SRC_DIR "${GW_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
+get_filename_component(GW_DOC_DIR "${GW_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
+if(NOT EXISTS "${GW_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${GW_SRC_DIR}/src/main.cc")
+  message(FATAL_ERROR
+    "test_GitWrapper: the program (src_GitWrapper) was not found at '${GW_SRC_DIR}'.\n"
+    "Clone/place src_GitWrapper next to test_GitWrapper, or pass -DGW_SRC_DIR=/path/to/src_GitWrapper.")
+endif()
+if(NOT EXISTS "${GW_DOC_DIR}/docs")
+  message(STATUS "test_GitWrapper: doc_GitWrapper not found at '${GW_DOC_DIR}' (no test needs it; "
+                 "pass -DGW_DOC_DIR=/path/to/doc_GitWrapper if you want it recorded).")
+endif()
+
+# The program itself (target git_wrapper), built as a subproject.
+add_subdirectory("${GW_SRC_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/gw_src")
+
+# Unit tests for the pure credential-resolution logic (URL parsing, rule
+# matching, shell quoting). No toolchain or network needed; run with `ctest`.
+enable_testing()
+if(WIN32)
+    set(GW_PLATFORM_SOURCE ${GW_SRC_DIR}/src/platform/windows/process_win.cc)
+else()
+    set(GW_PLATFORM_SOURCE ${GW_SRC_DIR}/src/platform/linux/process_posix.cc)
+endif()
+add_executable(git_wrapper_tests
+    tests/forge_test.cc
+    ${GW_SRC_DIR}/src/util.cc
+    ${GW_SRC_DIR}/src/forge.cc
+    ${GW_SRC_DIR}/src/credstore.cc
+    ${GW_PLATFORM_SOURCE}
+)
+target_include_directories(git_wrapper_tests PRIVATE ${GW_SRC_DIR}/src)
+target_compile_features(git_wrapper_tests PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(git_wrapper_tests PRIVATE /utf-8)
+endif()
+add_test(NAME git_wrapper_tests COMMAND git_wrapper_tests)
+
+# The tests of the Python build tooling (src_GitWrapper/scripts): 112 pytest tests, no toolchain needed.
+# In the original repository they were run by hand (`cd scripts && uv run pytest`), not by ctest; here they
+# are registered as ONE extra ctest test. It is skipped (exit 77) when pytest is not importable by
+# Python3_EXECUTABLE (pass -DPython3_EXECUTABLE=<python with pytest>, e.g. a `uv sync` venv).
+find_package(Python3 3.12 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME git_wrapper_builder_pytest
+             COMMAND ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/builder_tests
+                     -p no:cacheprovider)
+    set_tests_properties(git_wrapper_builder_pytest PROPERTIES
+        ENVIRONMENT "GW_SRC_DIR=${GW_SRC_DIR}"
+        SKIP_REGULAR_EXPRESSION "No module named pytest")
+endif()
