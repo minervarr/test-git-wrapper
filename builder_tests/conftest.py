@@ -6,8 +6,8 @@ import os
 import sys
 from pathlib import Path
 
-# The build tooling lives in the sibling repository src-git-wrapper (override with GW_SRC_DIR).
-SRC_DIR = Path(os.environ.get("GW_SRC_DIR", Path(__file__).resolve().parents[2] / "src-git-wrapper"))
+# The build tooling lives in the sibling repository src_GitWrapper (override with GW_SRC_DIR).
+SRC_DIR = Path(os.environ.get("GW_SRC_DIR", Path(__file__).resolve().parents[2] / "src_GitWrapper"))
 SCRIPTS_DIR = SRC_DIR / "scripts"
 for _p in (SCRIPTS_DIR / "src", SCRIPTS_DIR):
     if str(_p) not in sys.path:

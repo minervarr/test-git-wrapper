@@ -12,12 +12,12 @@ pkgver=0.2.0.r10.g6de464a
 pkgrel=1
 pkgdesc='Error-proof front-end for git commit/push: forced identity, submodule-first push, per-remote credentials'
 arch=('x86_64')
-url='https://github.com/minervarr/src-git-wrapper'
+url='https://github.com/minervarr/src_GitWrapper'
 license=('AGPL3')
 depends=('git' 'gcc-libs')
 makedepends=('git' 'cmake' 'ninja')
 options=('!debug')
-source=("git_wrapper::git+https://github.com/minervarr/src-git-wrapper.git#branch=main")
+source=("git_wrapper::git+https://github.com/minervarr/src_GitWrapper.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {
