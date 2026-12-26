@@ -7,3 +7,8 @@ build/
 compile_commands.json
 .cache/
 .clangd
+*.pyz
+.venv/
+.ruff_cache/
+.mypy_cache/
+dist/

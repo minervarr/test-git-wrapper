@@ -62,6 +62,15 @@ def find_repo_root(start: Path | None = None) -> Path:
         for parent in (base, *base.parents):
             if (parent / CMAKE_FILE).is_file() and (parent / MANIFEST_FILE).is_file():
                 return parent
+    if start is None:
+        # The program lives in the sibling repository src_GitWrapper (this tooling is in
+        # test_GitWrapper): GW_SRC_DIR, then ``src_GitWrapper`` next to any parent of a base.
+        candidates = [Path(os.environ["GW_SRC_DIR"])] if os.environ.get("GW_SRC_DIR") else []
+        for base in bases:
+            candidates.extend(p / "src_GitWrapper" for p in (base, *base.parents))
+        for cand in candidates:
+            if (cand / CMAKE_FILE).is_file() and (cand / MANIFEST_FILE).is_file():
+                return cand.resolve()
     raise BuildError(
         f"not inside a git_wrapper checkout: no directory with both {CMAKE_FILE} "
         f"and {MANIFEST_FILE} above {', '.join(str(b) for b in bases)}"

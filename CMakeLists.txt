@@ -47,7 +47,7 @@ if(MSVC)
 endif()
 add_test(NAME git_wrapper_tests COMMAND git_wrapper_tests)
 
-# The tests of the Python build tooling (src_GitWrapper/scripts): 112 pytest tests, no toolchain needed.
+# The tests of the Python build tooling (test_GitWrapper/scripts): 112 pytest tests, no toolchain needed.
 # In the original repository they were run by hand (`cd scripts && uv run pytest`), not by ctest; here they
 # are registered as ONE extra ctest test. It is skipped (exit 77) when pytest is not importable by
 # Python3_EXECUTABLE (pass -DPython3_EXECUTABLE=<python with pytest>, e.g. a `uv sync` venv).
